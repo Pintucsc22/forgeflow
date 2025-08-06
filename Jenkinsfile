@@ -1,20 +1,46 @@
 pipeline {
     agent any
 
+    environment {
+        COMPOSE_PROJECT_NAME = "forgeflow"
+    }
+
     stages {
-        stage('Checkout') {
+        stage('Clone Repo') {
             steps {
-                echo 'Cloning project from GitHub...'
+                git url: 'https://github.com/Pintucsc22/forgeflow.git', branch: 'main'
             }
         }
 
-        stage('Build & Deploy') {
+        stage('Build Docker Images') {
             steps {
-                echo 'Building and Deploying via Docker Compose...'
-                sh 'docker-compose down --volumes --remove-orphans || true'
                 sh 'docker-compose build'
+            }
+        }
+
+        stage('Start Services') {
+            steps {
                 sh 'docker-compose up -d'
             }
+        }
+
+        stage('Run Tests') {
+            steps {
+                echo '✅ You can add unit/integration tests here'
+            }
+        }
+
+        stage('Stop Services') {
+            steps {
+                sh 'docker-compose down'
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Cleaning up workspace...'
+            deleteDir()
         }
     }
 }
